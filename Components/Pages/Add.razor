@@ -114,10 +114,11 @@
 			string grade = "";
 			string centrenum = "";
 			string candidate = "";
+			string awardingdate = "";
 
 			if (page.Contains("AQA"))
 			{
-				Readers.ReadAQA(page, out name, out course, out grade, out centrenum, out candidate);
+				Readers.ReadAQA(page, out name, out course, out grade, out centrenum, out candidate, out awardingdate);
 				Certificate cert = new Certificate
 				{
 					Name = name,
@@ -125,6 +126,7 @@
 					Grade = grade,
 					CentreNumber = centrenum,
 					CandidateNumber = candidate,
+					AwardingDate = awardingdate,
 					ExamBoard = "AQA",
 					ULN = "" // Set this to the appropriate value if available
 				};
@@ -134,7 +136,7 @@
 			else if (page.Split("\n")[0].Trim().Contains("BTEC"))
 			{
 				Console.WriteLine("Detected BTEC format.");
-				Readers.ReadBTEC(page, out name, out course, out grade, out centrenum, out candidate);
+				Readers.ReadBTEC(page, out name, out course, out grade, out centrenum, out candidate, out awardingdate);
 				Certificate cert = new Certificate
 				{
 					Name = name,
@@ -142,6 +144,7 @@
 					Grade = grade,
 					CentreNumber = centrenum,
 					CandidateNumber = candidate,
+					AwardingDate = awardingdate,
 					ExamBoard = "BTEC",
 					ULN = "" // Set this to the appropriate value if available
 				};
@@ -151,7 +154,7 @@
 			else if (page.Contains("eduqas"))
 			{
 				Console.WriteLine("Detected EDUQAS format.");
-				Readers.ReadEDUQAS(page, out name, out course, out grade, out centrenum, out candidate);
+				Readers.ReadEDUQAS(page, out name, out course, out grade, out centrenum, out candidate, out awardingdate);
 				Certificate cert = new Certificate
 				{
 					Name = name,
@@ -159,6 +162,7 @@
 					Grade = grade,
 					CentreNumber = centrenum,
 					CandidateNumber = candidate,
+					AwardingDate = awardingdate,
 					ExamBoard = "EDUQAS",
 					ULN = "" // Set this to the appropriate value if available
 				};
@@ -169,7 +173,7 @@
 			{
 
 				Console.WriteLine("Detected OCR format.");
-				Readers.ReadOCR(page, out name, out course, out grade, out centrenum, out candidate);
+				Readers.ReadOCR(page, out name, out course, out grade, out centrenum, out candidate, out awardingdate);
 				Certificate cert = new Certificate
 				{
 					Name = name,
@@ -177,6 +181,7 @@
 					Grade = grade,
 					CentreNumber = centrenum,
 					CandidateNumber = candidate,
+					AwardingDate = awardingdate,
 					ExamBoard = "OCR",
 					ULN = "" // Set this to the appropriate value if available
 				};

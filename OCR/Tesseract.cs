@@ -21,13 +21,14 @@ class Readers
 		content = content[1..];
 		return content;
 	}
-	public static void ReadAQA(string text, out string name, out string course, out string grade, out string centrenum, out string candidate)
+	public static void ReadAQA(string text, out string name, out string course, out string grade, out string centrenum, out string candidate, out string awardingdate)
 	{
 		name = string.Empty;
 		course = string.Empty;
 		grade = string.Empty;
 		centrenum = string.Empty;
 		candidate = string.Empty;
+		awardingdate = string.Empty;
 
 		string previousLine = string.Empty;
 
@@ -89,18 +90,31 @@ class Readers
 					candidate = candidate[0..^1];
 				}
 			}
+			else if (content.Contains("examination held in"))
+			{
+				var parts = content.Split(' ').ToList();
+				for (int i = 0; i < parts.Count(); i++)
+				{
+					if (string.IsNullOrWhiteSpace(parts[i]))
+					{
+						parts.Remove(parts[i]);
+					}
+				}
+				awardingdate = (parts[parts.Count-2] + " " + parts[parts.Count-1]).Trim();
+			}
 
 			previousLine = content;
 		}
 	}
 
-	public static void ReadBTEC(string text, out string name, out string course, out string grade, out string centrenum, out string candidate)
+	public static void ReadBTEC(string text, out string name, out string course, out string grade, out string centrenum, out string candidate, out string awardingdate)
 	{
 		name = string.Empty;
 		course = string.Empty;
 		grade = string.Empty;
 		centrenum = string.Empty;
 		candidate = string.Empty;
+		awardingdate = string.Empty;
 
 		string previousLine = string.Empty;
 
@@ -147,18 +161,31 @@ class Readers
 				centrenum = parts[0].Trim();
 				candidate = parts[2].Split(":")[0].Trim();
 			}
+			else if (content.Contains("AWARDED :"))
+			{
+				var parts = content.Split(' ').ToList();
+				for (int i = 0; i < parts.Count(); i++)
+				{
+					if (string.IsNullOrWhiteSpace(parts[i]))
+					{
+						parts.Remove(parts[i]);
+					}
+				}
+				awardingdate = (parts[parts.Count-2] + " " + parts[parts.Count-1]).Trim();
+			}
 
 			previousLine = content;
 		}
 	}
 
-	public static void ReadEDUQAS(string text, out string name, out string course, out string grade, out string centrenum, out string candidate)
+	public static void ReadEDUQAS(string text, out string name, out string course, out string grade, out string centrenum, out string candidate, out string awardingdate)
 	{
 		name = string.Empty;
 		course = string.Empty;
 		grade = string.Empty;
 		centrenum = string.Empty;
 		candidate = string.Empty;
+		awardingdate = string.Empty;
 
 		string previousLine = string.Empty;
 
@@ -197,17 +224,31 @@ class Readers
 				grade = content.Split("  ")[1].Trim();
 			}
 
+			else if (content.Contains("Examination"))
+			{
+				var parts = content.Split(' ').ToList();
+				for (int i = 0; i < parts.Count(); i++)
+				{
+					if (string.IsNullOrWhiteSpace(parts[i]))
+					{
+						parts.Remove(parts[i]);
+					}
+				}
+				awardingdate = (parts[parts.Count-3] + " " + parts[parts.Count-1]).Trim();
+			}
+
 			previousLine = content;
 		}
 	}
 	
-	public static void ReadOCR(string text, out string name, out string course, out string grade, out string centrenum, out string candidate)
+	public static void ReadOCR(string text, out string name, out string course, out string grade, out string centrenum, out string candidate, out string awardingdate)
 	{
 		name = string.Empty;
 		course = string.Empty;
 		grade = string.Empty;
 		centrenum = string.Empty;
 		candidate = string.Empty;
+		awardingdate = string.Empty;
 
 		string previousLine = string.Empty;
 		bool nameOnNext = false;
@@ -232,6 +273,19 @@ class Readers
 			if (string.IsNullOrWhiteSpace(content))
 			{
 				continue;
+			}
+
+			if (previousLine.Contains("subject(s) shown"))
+			{
+				var parts = content.Split(' ').ToList();
+				for (int i = 0; i < parts.Count(); i++)
+				{
+					if (string.IsNullOrWhiteSpace(parts[i]))
+					{
+						parts.Remove(parts[i]);
+					}
+				}
+				awardingdate = (parts[parts.Count-2] + " " + parts[parts.Count-1]).Trim();
 			}
 
 			if (previousLine.Contains("subject(s) shown") && string.IsNullOrWhiteSpace(name))

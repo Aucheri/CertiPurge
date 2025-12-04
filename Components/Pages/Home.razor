@@ -60,6 +60,7 @@
 			<th>Centre Number</th>
 			<th>Exam Board</th>
 			<th>Candidate Number</th>
+			<th>Awarding Date</th>
 		</tr>
 	</thead>
 	<tbody>
@@ -71,7 +72,8 @@
 			(cert.Grade != null && cert.Grade.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
 			(cert.CentreNumber != null && cert.CentreNumber.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
 			(cert.ExamBoard != null && cert.ExamBoard.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-			(cert.CandidateNumber != null && cert.CandidateNumber.Contains(search, StringComparison.OrdinalIgnoreCase))
+			(cert.CandidateNumber != null && cert.CandidateNumber.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+			(cert.AwardingDate != null && cert.AwardingDate.Contains(search, StringComparison.OrdinalIgnoreCase))
 			))
 			{
 				<tr>
@@ -81,6 +83,7 @@
 					<td>@cert.CentreNumber</td>
 					<td>@cert.ExamBoard</td>
 					<td>@cert.CandidateNumber</td>
+					<td>@cert.AwardingDate</td>
 				</tr>
 			}
 			else if (string.IsNullOrEmpty(search))
@@ -93,6 +96,7 @@
 					<td>@cert.CentreNumber</td>
 					<td>@cert.ExamBoard</td>
 					<td>@cert.CandidateNumber</td>
+					<td>@cert.AwardingDate</td>
 				</tr>
 			}
 		}
