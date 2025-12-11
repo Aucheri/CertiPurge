@@ -209,6 +209,8 @@ class Readers
 				continue;
 			}
 
+			Console.WriteLine(content);
+
 			if (line.Contains("certify that") && string.IsNullOrWhiteSpace(name))
 			{
 				var parts = content.Split("certify that");
@@ -217,11 +219,17 @@ class Readers
 
 				Console.WriteLine($"Extracted name: {name}");
 			}
-			else if (previousLine.Contains("ADVANCED LEVEL") && string.IsNullOrWhiteSpace(course))
+			else if (previousLine.Contains("LEVEL:") && string.IsNullOrWhiteSpace(course))
 			{
+				Console.WriteLine("Split content: {");
+				foreach (string word in content.Split("  "))
+                {
+                    //Console.WriteLine(word);
+                }
+				Console.WriteLine("} End");
 				course = content.Split("  ")[0].Trim();
 
-				grade = content.Split("  ")[1].Trim();
+				grade = content.Split(' ')[1].Trim();
 			}
 
 			else if (content.Contains("Examination"))
@@ -236,6 +244,32 @@ class Readers
 				}
 				awardingdate = (parts[parts.Count-3] + " " + parts[parts.Count-1]).Trim();
 			}
+			foreach (string word in content.Split(' '))
+            {
+                if ((word.Length == 5 || word.Length == 7) && char.IsNumber(word[0]))
+                {
+					bool allNumbers = true;
+                    foreach (char letter in word)
+                    {
+						if (!char.IsNumber(letter))
+                        {
+                            allNumbers = false;
+							break;
+                        }
+                    }
+					if (allNumbers == true)
+					{
+						if (word.Length == 5)
+						{
+							centrenum = word;
+						}
+						if (word.Length == 7)
+						{
+							candidate = word; //Add check to see if centre num has been found first
+						}
+					}
+                }
+            }
 
 			previousLine = content;
 		}

@@ -12,11 +12,16 @@ class Converter
 
 		using var pdfStream = new MemoryStream(bytesArr);
 
+		var sampleOptions = new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear);
+
+		double sizeMultiplier = 1; //1.670230225;
+
 		var images = new List<SKBitmap>();
 		await foreach (var img in Conversion.ToImagesAsync(pdfStream))
 		{
+			SKSizeI newSize = new SKSizeI(Convert.ToInt32(img.Width*sizeMultiplier), Convert.ToInt32(img.Height*sizeMultiplier));
 			Console.WriteLine("Converted to image");
-			images.Add(img);
+			images.Add(img.Resize(newSize, sampleOptions));
 		}
 
 		Console.WriteLine($"Converted {images.Count} images.");
@@ -24,6 +29,7 @@ class Converter
 		var fullText = new List<string>();
 
 		using var engine = new TesseractEngine(@"./tessdata", "eng", EngineMode.Default);
+		engine.SetVariable("tessedit_char_whitelist", "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789- ()");
 
 		foreach (var img in images)
 		{
