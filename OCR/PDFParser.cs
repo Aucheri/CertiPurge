@@ -12,16 +12,12 @@ class Converter
 
 		using var pdfStream = new MemoryStream(bytesArr);
 
-		var sampleOptions = new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear);
-
-		double sizeMultiplier = 1; //1.670230225;
 
 		var images = new List<SKBitmap>();
 		await foreach (var img in Conversion.ToImagesAsync(pdfStream))
 		{
-			SKSizeI newSize = new SKSizeI(Convert.ToInt32(img.Width*sizeMultiplier), Convert.ToInt32(img.Height*sizeMultiplier));
 			Console.WriteLine("Converted to image");
-			images.Add(img.Resize(newSize, sampleOptions));
+			images.Add(img);
 		}
 
 		Console.WriteLine($"Converted {images.Count} images.");

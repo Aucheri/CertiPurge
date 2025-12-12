@@ -1,4 +1,6 @@
 namespace CertiPurge.OCR;
+using Tesseract;
+using SkiaSharp;
 
 class Readers
 {
@@ -178,101 +180,33 @@ class Readers
 		}
 	}
 
-	public static void ReadEDUQAS(string text, out string name, out string course, out string grade, out string centrenum, out string candidate, out string awardingdate)
+	public static void ReadEDUQAS(SKBitmap image, out string name, out string course, out string grade, out string centrenum, out string candidate, out string awardingdate)
 	{
 		name = string.Empty;
+		// 811, 790
+		// 1917, 1034
 		course = string.Empty;
 		grade = string.Empty;
+		// 706, 1570
+		// 1652, 1629
 		centrenum = string.Empty;
+		// 198, 3448
+		// 311, 3480
 		candidate = string.Empty;
+		// 336, 3448
+		// 451, 3473
 		awardingdate = string.Empty;
+		// 1051, 555
+		// 1912, 651
 
-		string previousLine = string.Empty;
+		MemoryStream mStream = new MemoryStream();
+		image.Encode(SKEncodedImageFormat.Png, 100).SaveTo(mStream);
 
-		if (string.IsNullOrWhiteSpace(text))
-		{
-			return;
-		}
+		var pixImage = Pix.LoadFromMemory(mStream.ToArray());
 
-		foreach (var line in text.Split("\n"))
-		{
-			if (string.IsNullOrWhiteSpace(line))
-			{
-				continue;
-			}
-
-
-			var content = GetContentFromWordString(line);
-
-			if (string.IsNullOrWhiteSpace(content))
-			{
-				continue;
-			}
-
-			Console.WriteLine(content);
-
-			if (line.Contains("certify that") && string.IsNullOrWhiteSpace(name))
-			{
-				var parts = content.Split("certify that");
-
-				name = parts[1].Trim();
-
-				Console.WriteLine($"Extracted name: {name}");
-			}
-			else if (previousLine.Contains("LEVEL:") && string.IsNullOrWhiteSpace(course))
-			{
-				Console.WriteLine("Split content: {");
-				foreach (string word in content.Split("  "))
-                {
-                    //Console.WriteLine(word);
-                }
-				Console.WriteLine("} End");
-				course = content.Split("  ")[0].Trim();
-
-				grade = content.Split(' ')[1].Trim();
-			}
-
-			else if (content.Contains("Examination"))
-			{
-				var parts = content.Split(' ').ToList();
-				for (int i = 0; i < parts.Count(); i++)
-				{
-					if (string.IsNullOrWhiteSpace(parts[i]))
-					{
-						parts.Remove(parts[i]);
-					}
-				}
-				awardingdate = (parts[parts.Count-3] + " " + parts[parts.Count-1]).Trim();
-			}
-			foreach (string word in content.Split(' '))
-            {
-                if ((word.Length == 5 || word.Length == 7) && char.IsNumber(word[0]))
-                {
-					bool allNumbers = true;
-                    foreach (char letter in word)
-                    {
-						if (!char.IsNumber(letter))
-                        {
-                            allNumbers = false;
-							break;
-                        }
-                    }
-					if (allNumbers == true)
-					{
-						if (word.Length == 5)
-						{
-							centrenum = word;
-						}
-						if (word.Length == 7)
-						{
-							candidate = word; //Add check to see if centre num has been found first
-						}
-					}
-                }
-            }
-
-			previousLine = content;
-		}
+		var engine = new TesseractEngine(@"./tessdata", "eng", EngineMode.Default);
+		engine.Process(pixImage, PageSegMode.Auto);
+		
 	}
 	
 	public static void ReadOCR(string text, out string name, out string course, out string grade, out string centrenum, out string candidate, out string awardingdate)
